@@ -1,0 +1,15 @@
+# Секреты — никогда не коммитить
+.env
+
+# Результаты прогонов
+results/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# IDE и системный мусор
+.idea/
+.DS_Store
