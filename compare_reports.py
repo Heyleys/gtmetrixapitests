@@ -110,6 +110,10 @@ def summary(rel, changes):
 
 
 def main():
+    # Windows: при выводе в файл (> out.txt) по умолчанию cp1251, где нет части символов
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("new")
     ap.add_argument("old")

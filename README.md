@@ -8,6 +8,18 @@
 2. Ссылки, кука авторизации и версия релиза передаются в команде, в коде их нет.
 3. Если Cloudflare отвечает `403 Error 1010`, задайте другой User-Agent: `export GTMETRIX_USER_AGENT="Mozilla/5.0"`.
 
+## Windows
+Работает так же, как на macOS и Linux. Отличия только в командах:
+
+| macOS / Linux | Windows (PowerShell) |
+|---|---|
+| `python3 gtmetrix_bench.py ...` | `python gtmetrix_bench.py ...` (или `py gtmetrix_bench.py ...`) |
+| `cp .env.example .env` | `copy .env.example .env` |
+| `export GTMETRIX_USER_AGENT="Mozilla/5.0"` | `$env:GTMETRIX_USER_AGENT="Mozilla/5.0"` |
+| `GTMETRIX_MOCK=1 python3 gtmetrix_bench.py ...` | `$env:GTMETRIX_MOCK=1; python gtmetrix_bench.py ...` (выключить: `Remove-Item Env:GTMETRIX_MOCK`) |
+
+При установке Python с python.org отметьте галочку **Add python.exe to PATH**.
+
 ## Быстрый старт
     python3 gtmetrix_bench.py status                                        # проверить ключ и кредиты
     python3 gtmetrix_bench.py run https://site.com/ --runs 1 --open         # пробный замер без авторизации
@@ -22,7 +34,7 @@
 | `--release v1.2.3` | нет | версия релиза; попадает в колонку Release таблицы и в сравнение релизов |
 | `--runs N` | нет | прогонов на каждую комбинацию устройство × авторизация (по умолчанию 3, см. `config.py`) |
 | `--dry-run` | нет | показать, что будет запущено, без трат кредитов |
-| `--open` | нет | открыть таблицу в браузере по завершении (macOS/Linux) |
+| `--open` | нет | открыть таблицу в браузере по завершении |
 | `--no-screenshots` | нет | не скачивать скриншоты |
 
 **Где взять куку:** откройте сайт в Chrome и войдите в аккаунт → DevTools (`Cmd + Option + I` / `F12`) →

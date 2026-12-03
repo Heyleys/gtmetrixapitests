@@ -36,7 +36,7 @@ def tbt(ms):
 
 
 def latest_dir(root, domain):
-    pattern = f"{domain}/*/raw.json" if domain else "*/*/raw.json"
+    pattern = f"{domain.replace(':', '_')}/*/raw.json" if domain else "*/*/raw.json"
     files = sorted(root.glob(pattern), key=lambda p: p.parent.name)
     if not files:
         sys.exit(f"Нет ни одного {root.name}/{pattern}")
@@ -44,6 +44,10 @@ def latest_dir(root, domain):
 
 
 def main():
+    # Windows: при выводе в файл (> out.txt) по умолчанию cp1251, где нет части символов
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("dir", nargs="?")
     ap.add_argument("--url")

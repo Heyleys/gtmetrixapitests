@@ -32,12 +32,12 @@ import json
 import os
 import random
 import re
-import subprocess
 import sys
 import threading
 import time
 import urllib.error
 import urllib.request
+import webbrowser
 from urllib.parse import urlparse
 from pathlib import Path
 
@@ -562,7 +562,8 @@ def cmd_run(args):
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     root = Path(__file__).resolve().parent / "results"
     # results/<домен>/<дата-время>/ - ссылки с разных доменов раскладываются по своим папкам
-    hosts = {url: urlparse(url).netloc for url in args.urls}
+    # двоеточие (порт) запрещено в именах папок Windows
+    hosts = {url: urlparse(url).netloc.replace(":", "_") for url in args.urls}
     out_dirs = {h: root / h / stamp for h in set(hosts.values())}
     for d in out_dirs.values():
         d.mkdir(parents=True, exist_ok=True)
@@ -649,10 +650,14 @@ def cmd_run(args):
         log("Скриншоты каждого прогона: папка screenshots/ - проверьте на авторизованных, что страница реально залогинена.")
     if args.open:
         for html_path in html_paths:
-            subprocess.run(["open" if sys.platform == "darwin" else "xdg-open", str(html_path)], check=False)
+            webbrowser.open(html_path.resolve().as_uri())  # macOS, Windows и Linux
 
 
 def main():
+    # Windows: при выводе в файл (> out.txt) по умолчанию cp1251, где нет части символов
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description="GTmetrix benchmark")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status").set_defaults(fn=cmd_status)
